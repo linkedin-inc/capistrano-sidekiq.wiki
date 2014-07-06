@@ -105,5 +105,5 @@ hahahaha!
 
 ### Other 
 
-Remind to set pry false in Capistrano 3.x to start sidekiq normally.
+Remind to set pty false in Capistrano 3.x to start sidekiq normally.
 https://github.com/seuros/capistrano-sidekiq/issues/23
