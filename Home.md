@@ -81,6 +81,12 @@ or get the value from config file
 set :sidekiq_config, "#{current_path}/config/sidekiq.yml"
 ```
 
+or
+
+``` ruby
+set :sidekiq_config, -> { File.join(shared_path, 'config', 'sidekiq.yml') }
+```
+
 ##### sidekiq_default_hooks
 
 `capistrano-sidekiq` add default hooks for capistrano rails as below:
