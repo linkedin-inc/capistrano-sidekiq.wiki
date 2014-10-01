@@ -3,13 +3,13 @@ Welcome to the capistrano-sidekiq
 
 ### Install with Rails
 
-Add `capistrano-sidekiq` for your rails app
+Add `capistrano-sidekiq` to your Gemfile
 
 ``` ruby
 gem 'capistrano-sidekiq' , group: :development
 ```
 
-Then run `cap -vT` in terminal you can get the sidekiq command list:
+Run `cap -vT` in the terminal to get a full list of the sidekiq commands:
 
 ``` bash
 cap sidekiq:quiet                  # Quiet sidekiq (stop processing new tasks)
@@ -21,22 +21,29 @@ cap sidekiq:stop                   # Stop sidekiq
 ```
 
 ### Config with `capistrano-sidekiq`
-Before run sidekiq in your server, you should to know how to set the configs with `capistrano-sidekiq`.
+Before running sidekiq in your server, you can configure the behaviour of your Sidekiq instances through `capistrano-sidekiq`.
 
-If you have used sidekiq before, of course you have. :) You can through command parameters to start sidekiq like this: 
+Sidekiq allows a quite wide range of command parameters at boot time. For example: 
 
 ``` bash
-bundle exec sidekiq --index 0 --pidfile /home/lanvige/apps/demoapp/shared/tmp/pids/sidekiq.pid --environment production --logfile /home/lanvige/apps/demoapp/shared/log/sidekiq.log --queue notification --concurrency 10 --daemon
+bundle exec sidekiq 
+    --index 0 
+    --pidfile /tmp/pids/sidekiq.pid 
+    --environment production 
+    --logfile /var/log/sidekiq.log 
+    --queue notification 
+    --concurrency 10 
+    --daemon
 ```
 
-or start sidekiq with a config file
+Sidekiq also supports configuration files:
 ``` ruby
 :concurrency: 5
-:pidfile: tmp/pids/sidekiq.pid
+:pidfile: /tmp/pids/sidekiq.pid
 
 :queues:
     - default
-    - [myqueue, 2]
+    - [another_queue, 2]
 
 development:
   :concurrency: 5
@@ -46,11 +53,9 @@ production:
   :concurrency: 20
 ```
 
-You also can use the same two methods to start sidekiq on server.
+All these settings can be forwarded to Sidekiq from `capistrano-sidekiq`, setting them in Capistrano stage files. Here the default values:
 
-`capistrano-sidekiq` show these property to set in Capistrano stage file. Default value at the end of line.
-
-```
+```ruby
 :sidekiq_default_hooks =>  true
 :sidekiq_pid =>  File.join(shared_path, 'tmp', 'pids', 'sidekiq.pid')
 :sidekiq_env =>  fetch(:rack_env, fetch(:rails_env, fetch(:stage)))
@@ -66,22 +71,14 @@ You also can use the same two methods to start sidekiq on server.
 :sidekiq_concurrency => nil
 ```
 
-It's the demo for set multiple queue and concurrency value.
-
-``` ruby
-## sidekiq
-set :sidekiq_concurrency, 10
-set :sidekiq_queue, ['client_sms,2', 'client_emails,5', 'default,3', 'foo']
-```
-
-or get the value from config file
+Values can alternatively be loaded from a Sidekiq configuration file.
 
 ``` ruby
 ## or use config.yml file
 set :sidekiq_config, "#{current_path}/config/sidekiq.yml"
 ```
 
-or
+or (for Capistrano 3.x)
 
 ``` ruby
 set :sidekiq_config, -> { File.join(shared_path, 'config', 'sidekiq.yml') }
@@ -89,7 +86,7 @@ set :sidekiq_config, -> { File.join(shared_path, 'config', 'sidekiq.yml') }
 
 ##### sidekiq_default_hooks
 
-`capistrano-sidekiq` add default hooks for capistrano rails as below:
+`capistrano-sidekiq` adds some default hooks when `capistrano-rails` is installed.
 ```
 task :add_default_hooks do
   after 'deploy:starting', 'sidekiq:quiet'
@@ -98,18 +95,17 @@ task :add_default_hooks do
   after 'deploy:published', 'sidekiq:start'
 end
 ```
-Sidekiq will start or stop automatically with Rails deploy. Just set sidekiq_default_hooks as false if you don't want it.
 
-### Run
+Sidekiq will start or stop automatically during Rails deployments. Just set `sidekiq_default_hooks` to `false` if you don't want this to happen.
+
+### Start manually
 
 Try:
 ```
 $ cap production sidekiq:start
 ```
 
-hahahaha!
 
 ### Other 
 
-Remind to set pty false in Capistrano 3.x to start sidekiq normally.
-https://github.com/seuros/capistrano-sidekiq/issues/23
+Remember to set `pty` to `false` in Capistrano 3.x to start Sidekiq. A [Github issue](https://github.com/seuros/capistrano-sidekiq/issues/23) about it is currently opened.
