@@ -9,7 +9,7 @@ Add `capistrano-sidekiq` to your Gemfile
 gem 'capistrano-sidekiq' , group: :development
 ```
 
-Run `cap -vT` in the terminal to get a full list of the sidekiq commands:
+Run `cap -T sidekiq` in the terminal to get a full list of the sidekiq commands:
 
 ``` bash
 cap sidekiq:quiet                  # Quiet sidekiq (stop processing new tasks)
